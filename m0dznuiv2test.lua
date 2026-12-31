@@ -1,4 +1,20 @@
 --[[
+    m0dzn UI V2 - STANDALONE FULL COMPONENT TEST
+    File: m0dznuiv2test.lua
+
+    This is a single-file bundle: it contains the complete m0dzn_V2 library
+    followed by the component demo. It does NOT fetch a second Lua file.
+
+    GitHub raw URL:
+    https://raw.githubusercontent.com/m0dzn1/m0dzn-Ui-Library-V2/refs/heads/main/m0dznuiv2test.lua
+
+    Run in a Luau environment that supports loadstring and game:HttpGet:
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/m0dzn1/m0dzn-Ui-Library-V2/refs/heads/main/m0dznuiv2test.lua"))()
+
+    UI-only demonstration. Callbacks print values and display notifications.
+]]
+
+--[[
     m0dzn UI Library V2.0.0
     Monochrome liquid-glass UI components for Roblox client interfaces.
 
@@ -995,4 +1011,329 @@ function m0dzn:Destroy()
     end
 end
 
-return m0dzn
+--// FULL COMPONENT DEMO ---------------------------------------------------
+print(string.format("[m0dzn V2 TEST] Loaded %s v%s", tostring(m0dzn.Name), tostring(m0dzn.Version)))
+
+--// Helpers ---------------------------------------------------------------
+local function log(message, ...)
+    print("[m0dzn V2 TEST] " .. string.format(tostring(message), ...))
+end
+
+local function notify(title, content, duration)
+    m0dzn:Notify({
+        Title = title,
+        Content = content,
+        Duration = duration or 3,
+    })
+end
+
+--// Create window ---------------------------------------------------------
+local Window = m0dzn:CreateWindow({
+    Title = "m0dzn",
+    Subtitle = "V2 COMPONENT TEST",
+    ToggleKey = Enum.KeyCode.RightShift,
+    Watermark = true,
+    BlurEffect = true,
+})
+
+-- Store controls so the API test button can read and update them.
+local Controls = {}
+
+--// MAIN CATEGORY ---------------------------------------------------------
+Window:AddCategory("Main")
+
+local GeneralTab = Window:CreateTab({
+    Name = "General",
+    Icon = "◆",
+    Description = "Main component showcase",
+})
+
+local PlayerCard = GeneralTab:CreateCard({
+    Name = "Master Toggle & Sliders",
+    Column = "Left",
+    HasToggle = true,
+    Default = true,
+    Callback = function(state)
+        log("Card toggle changed: %s", tostring(state))
+        notify("Card toggle", state and "Enabled" or "Disabled", 2)
+    end,
+})
+Controls.MasterToggle = PlayerCard.Toggle
+
+Controls.FieldOfView = PlayerCard:CreateSlider({
+    Name = "Demo slider",
+    Min = 0,
+    Max = 100,
+    Default = 65,
+    Suffix = "%",
+    Callback = function(value)
+        log("Demo slider: %s", tostring(value))
+    end,
+})
+
+Controls.Volume = PlayerCard:CreateSlider({
+    Name = "Secondary slider",
+    Min = 0,
+    Max = 10,
+    Default = 4,
+    Suffix = " / 10",
+    Callback = function(value)
+        log("Secondary slider: %s", tostring(value))
+    end,
+})
+
+local DisplayCard = GeneralTab:CreateCard({
+    Name = "Display Options",
+    Column = "Right",
+    HasToggle = false,
+})
+
+Controls.ShowEffects = DisplayCard:CreateCheckbox({
+    Name = "Enable visual effects",
+    Default = true,
+    Callback = function(state)
+        log("Visual effects checkbox: %s", tostring(state))
+    end,
+})
+
+Controls.ShowParticles = DisplayCard:CreateCheckbox({
+    Name = "Show particles",
+    Default = false,
+    Callback = function(state)
+        log("Particles checkbox: %s", tostring(state))
+    end,
+})
+
+Controls.Quality = DisplayCard:CreateDropdown({
+    Name = "Interface preset",
+    Options = { "Performance", "Balanced", "Frosted Glass", "High Detail" },
+    Default = "Balanced",
+    Callback = function(option)
+        log("Dropdown selected: %s", tostring(option))
+    end,
+})
+
+--// COMPONENTS CATEGORY ---------------------------------------------------
+Window:AddCategory("Components")
+
+local ControlsTab = Window:CreateTab({
+    Name = "Controls",
+    Icon = "▦",
+    Description = "Test every interactive control",
+})
+
+local InputCard = ControlsTab:CreateCard({
+    Name = "Input Components",
+    Column = "Left",
+    HasToggle = false,
+})
+
+Controls.DemoKeybind = InputCard:CreateKeybind({
+    Name = "Test keybind",
+    Default = Enum.KeyCode.G,
+    Callback = function(key)
+        log("Keybind pressed: %s", key.Name)
+        notify("Keybind detected", "You pressed " .. key.Name, 2)
+    end,
+})
+
+Controls.InputCheckbox = InputCard:CreateCheckbox({
+    Name = "Test checkbox",
+    Default = false,
+    Callback = function(state)
+        log("Test checkbox: %s", tostring(state))
+    end,
+})
+
+InputCard:CreateButton({
+    Name = "Notification test",
+    ButtonText = "Notify",
+    Callback = function()
+        notify("Notification test", "The notification component is working.", 4)
+        log("Notification button clicked")
+    end,
+})
+
+local DropdownCard = ControlsTab:CreateCard({
+    Name = "Dropdown & Button",
+    Column = "Right",
+    HasToggle = true,
+    Default = false,
+    Callback = function(state)
+        log("Dropdown card toggle: %s", tostring(state))
+    end,
+})
+
+Controls.Mode = DropdownCard:CreateDropdown({
+    Name = "Demo mode",
+    Options = { "Default", "Compact", "Expanded", "Minimal" },
+    Default = "Default",
+    Callback = function(option)
+        log("Demo mode selected: %s", tostring(option))
+    end,
+})
+
+DropdownCard:CreateButton({
+    Name = "Click interaction",
+    ButtonText = "Test click",
+    Callback = function()
+        log("Button component clicked successfully")
+        notify("Button test", "Button callback fired successfully.", 3)
+    end,
+})
+
+--// SYSTEM CATEGORY -------------------------------------------------------
+Window:AddCategory("System")
+
+local SettingsTab = Window:CreateTab({
+    Name = "Settings",
+    Icon = "⚙",
+    Description = "Window and library API tests",
+})
+
+local WindowCard = SettingsTab:CreateCard({
+    Name = "Window Controls",
+    Column = "Left",
+    HasToggle = false,
+})
+
+WindowCard:CreateButton({
+    Name = "Show notification",
+    ButtonText = "Show",
+    Callback = function()
+        Window:Notify({
+            Title = "m0dzn UI V2",
+            Content = "Window:Notify() is working.",
+            Duration = 3,
+        })
+    end,
+})
+
+WindowCard:CreateButton({
+    Name = "Hide window",
+    ButtonText = "Hide",
+    Callback = function()
+        Window:SetVisible(false)
+        log("Window hidden. Press RightShift to show it again.")
+    end,
+})
+
+WindowCard:CreateButton({
+    Name = "Toggle window",
+    ButtonText = "Toggle",
+    Callback = function()
+        Window:Toggle()
+    end,
+})
+
+local ApiCard = SettingsTab:CreateCard({
+    Name = "Control API Self-Test",
+    Column = "Right",
+    HasToggle = false,
+})
+
+ApiCard:CreateButton({
+    Name = "Read all control values",
+    ButtonText = "Read",
+    Callback = function()
+        log("--- CONTROL GETTERS ---")
+        log("Master toggle: %s", tostring(Controls.MasterToggle:Get()))
+        log("Field of view slider: %s", tostring(Controls.FieldOfView:GetValue()))
+        log("Secondary slider: %s", tostring(Controls.Volume:GetValue()))
+        log("Show effects checkbox: %s", tostring(Controls.ShowEffects:Get()))
+        log("Show particles checkbox: %s", tostring(Controls.ShowParticles:Get()))
+        log("Quality dropdown: %s", tostring(Controls.Quality:GetValue()))
+        log("Keybind: %s", Controls.DemoKeybind:GetKey().Name)
+        log("Mode dropdown: %s", tostring(Controls.Mode:GetValue()))
+        notify("API test", "Control values printed to the Output window.", 3)
+    end,
+})
+
+ApiCard:CreateButton({
+    Name = "Set sample values",
+    ButtonText = "Set values",
+    Callback = function()
+        -- The second argument suppresses callbacks while setting values.
+        Controls.MasterToggle:Set(true, true)
+        Controls.FieldOfView:SetValue(80, true)
+        Controls.Volume:SetValue(7, true)
+        Controls.ShowEffects:Set(true, true)
+        Controls.ShowParticles:Set(true, true)
+        Controls.Quality:SetValue("Frosted Glass", true)
+        Controls.DemoKeybind:SetKey(Enum.KeyCode.H, true)
+        Controls.Mode:SetValue("Expanded", true)
+
+        log("Set/Get API test completed")
+        notify("API test", "Sample values set. Press Read to inspect them.", 3)
+    end,
+})
+
+ApiCard:CreateButton({
+    Name = "Reset sample values",
+    ButtonText = "Reset",
+    Callback = function()
+        Controls.MasterToggle:Set(true, true)
+        Controls.FieldOfView:SetValue(65, true)
+        Controls.Volume:SetValue(4, true)
+        Controls.ShowEffects:Set(true, true)
+        Controls.ShowParticles:Set(false, true)
+        Controls.Quality:SetValue("Balanced", true)
+        Controls.DemoKeybind:SetKey(Enum.KeyCode.G, true)
+        Controls.Mode:SetValue("Default", true)
+        log("Controls reset to their startup values")
+        notify("Reset complete", "Demo controls have been reset.", 2)
+    end,
+})
+
+ApiCard:CreateButton({
+    Name = "Destroy this test window",
+    ButtonText = "Unload",
+    Callback = function()
+        log("Destroying the test window")
+        Window:Destroy()
+    end,
+})
+
+--// OPTIONAL EXTRA TAB ----------------------------------------------------
+local AboutTab = Window:CreateTab({
+    Name = "About",
+    Icon = "ⓘ",
+    Description = "Library information",
+})
+
+local AboutCard = AboutTab:CreateCard({
+    Name = "Library Information",
+    Column = "Left",
+    HasToggle = false,
+})
+
+AboutCard:CreateButton({
+    Name = "Print library version",
+    ButtonText = "Print",
+    Callback = function()
+        log("Library name: %s", tostring(m0dzn.Name))
+        log("Library version: %s", tostring(m0dzn.Version))
+        log("Window object: %s", tostring(Window))
+        notify("Library info", tostring(m0dzn.Name) .. " v" .. tostring(m0dzn.Version), 3)
+    end,
+})
+
+AboutCard:CreateCheckbox({
+    Name = "I have tested the components",
+    Default = false,
+    Callback = function(checked)
+        if checked then
+            notify("Thanks for testing", "Check the Output window for callback logs.", 3)
+        end
+    end,
+})
+
+--// Finished --------------------------------------------------------------
+notify("m0dzn UI V2", "Full component test loaded. Press RightShift to toggle.", 5)
+log("All demo tabs and controls created.")
+log("Press G to test the default keybind. Change it by clicking its key button.")
+log("Use the Settings tab to test notifications, visibility, and Set/Get methods.")
+
+-- Keep a handle for convenient inspection from the LocalScript environment.
+_G.m0dznV2TestWindow = Window
+_G.m0dznV2TestControls = Controls
